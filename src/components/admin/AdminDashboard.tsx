@@ -34,7 +34,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
   const [error, setError] = useState('');
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
-  const isAdmin = user?.email === import.meta.env.VITE_ADMIN_EMAIL;
+  const isAdmin = user?.app_metadata?.role === 'admin';
 
   useEffect(() => {
     if (isAdmin) {
@@ -102,7 +102,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                 className="p-2 hover:bg-gray-100 rounded-full transition-colors disabled:opacity-50"
                 title="Refresh data"
               >
-                <RefreshCw className={`w-5 h-5 ₹{loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
               </button>
             </div>
             <button
@@ -121,7 +121,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`py-4 px-2 border-b-2 font-medium text-sm capitalize whitespace-nowrap transition-colors ₹{
+                    className={`py-4 px-2 border-b-2 font-medium text-sm capitalize whitespace-nowrap transition-colors ${
                       activeTab === tab
                         ? 'border-orange-500 text-orange-600'
                         : 'border-transparent text-gray-600 hover:text-gray-900'
@@ -173,7 +173,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
-                        {bookings.map((booking) => (
+                        {bookings.length > 0 ? bookings.map((booking) => (
                           <tr key={booking.id}>
                             <td className="px-4 py-2">{new Date(booking.created_at).toLocaleDateString()}</td>
                             <td className="px-4 py-2 font-medium">{booking.property.title}</td>
@@ -181,7 +181,11 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                             <td className="px-4 py-2">{booking.check_in} → {booking.check_out}</td>
                             <td className="px-4 py-2 text-right font-bold">₹{booking.total_price.toFixed(2)}</td>
                           </tr>
-                        ))}
+                        )) : (
+                          <tr>
+                            <td colSpan={5} className="px-4 py-8 text-center text-gray-500">No successful paid bookings found.</td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -205,7 +209,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
-                        {renters.map((r, i) => (
+                        {renters.length > 0 ? renters.map((r, i) => (
                           <tr key={r.renter?.id || i}>
                             <td className="px-4 py-2">
                               <div className="flex items-center gap-3">
@@ -236,7 +240,11 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                             <td className="px-4 py-2 text-right font-medium">{r.bookingCount}</td>
                             <td className="px-4 py-2 text-right font-bold text-gray-900">₹{r.totalSpent.toLocaleString()}</td>
                           </tr>
-                        ))}
+                        )) : (
+                          <tr>
+                            <td colSpan={5} className="px-4 py-8 text-center text-gray-500">No renters with paid bookings found.</td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -258,7 +266,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200">
-                        {hostApps.map((app) => {
+                        {hostApps.length > 0 ? hostApps.map((app) => {
                           const p = hostProfiles[app.user_id];
                           const loadingThis = actionLoadingId === app.id;
                           return (
@@ -268,7 +276,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                                 <div className="text-xs text-gray-500">{app.phone || p?.phone}</div>
                               </td>
                               <td className="px-4 py-2">
-                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ₹{
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                                   app.status === 'approved' ? 'bg-green-50 text-green-700' : 
                                   app.status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-yellow-50 text-yellow-700'
                                 }`}>
@@ -295,7 +303,11 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
                               </td>
                             </tr>
                           );
-                        })}
+                        }) : (
+                          <tr>
+                            <td colSpan={3} className="px-4 py-8 text-center text-gray-500">No host applications found.</td>
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -312,7 +324,7 @@ export default function AdminDashboard({ onClose }: AdminDashboardProps) {
 function StatCard({ icon, label, value, bgColor, textColor }: { icon: React.ReactNode, label: string, value: string | number, bgColor: string, textColor: string }) {
   return (
     <div className="bg-white rounded-xl p-4 shadow-sm flex items-center space-x-4">
-      <div className={`p-3 rounded-full ₹{bgColor} ₹{textColor}`}>{icon}</div>
+      <div className={`p-3 rounded-full ${bgColor} ${textColor}`}>{icon}</div>
       <div>
         <p className="text-xs uppercase text-gray-500">{label}</p>
         <p className="text-2xl font-bold text-gray-900">{value}</p>

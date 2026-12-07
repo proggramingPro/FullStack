@@ -16,7 +16,7 @@ export default function Header({ onSearchClick, onProfileClick, onAdminClick }: 
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showHostModal, setShowHostModal] = useState(false);
 
-  const isAdmin = user?.email === import.meta.env.VITE_ADMIN_EMAIL;
+  const isAdmin = user?.app_metadata?.role === 'admin';
 
   const handleSignOut = async () => {
     try {
