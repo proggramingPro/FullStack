@@ -74,20 +74,18 @@ function buildFallbackQueries(address: string): string[] {
     queries.push(withCountry);
   };
 
-  // 1. Try full address first (structured format helps Nominatim)
+ 
   addQuery(parts.join(', '));
 
-  // Regex to identify granular Indian address markers that commonly fail in OpenStreetMap
+  
   const granularRegex = /\b(plot|flat|shop|door|room|house|no\.?|number|bldg|building|block|phase|sector|area|survey)\s*([a-zA-Z0-9\-\/]+)?\b/gi;
 
-  // 2. Drop leading parts (house no, apartment name) progressively
+  
   for (let i = 1; i < parts.length; i++) {
     const simplified = parts.slice(i).join(', ');
     addQuery(simplified);
   }
 
-  // 3. Try scrubbing highly specific granular terms from the original address if it lacks commas
-  // e.g., "Plot 43 Area 51 New Delhi" -> "New Delhi"
   const scrubbedAddress = cleanAddress.replace(granularRegex, '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
   if (scrubbedAddress && scrubbedAddress !== cleanAddress) {
     addQuery(scrubbedAddress);
@@ -116,7 +114,7 @@ export async function geocodeLocation(location: string): Promise<Coordinates> {
       if (error instanceof Error && error.name === 'AbortError') {
         throw new GeocodingError(`Geocoding timed out`, location, error);
       }
-      // network blip — keep trying next query
+      
       console.warn(`Query failed: "${query}"`, error);
     }
   }
